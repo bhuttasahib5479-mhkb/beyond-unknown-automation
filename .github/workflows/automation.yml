@@ -1,11 +1,42 @@
 
-name: Beyond The Unknown Automation
+name: Beyond The Unknown AI Script Generator
 
-on: [push, workflow_dispatch]
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "generate_script.py"
+      - ".github/workflows/automation.yml"
+  schedule:
+    - cron: "0 12 * * *"
+
+permissions:
+  contents: write
 
 jobs:
-  test:
+  generate:
     runs-on: ubuntu-latest
+
     steps:
-      - name: Test Cloud
-        run: echo "Beyond The Unknown is running!"
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Generate AI Script
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python generate_script.py
+
+      - name: Save generated script
+        run: |
+          git config user.name "Beyond Unknown Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add output/
+          if ! git diff --cached --quiet; then
+            git commit -m "Generate new AI video script"
+            git push
+          fi
