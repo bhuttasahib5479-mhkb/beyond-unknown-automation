@@ -1,7 +1,7 @@
 
 name: Beyond The Unknown Automation
 
-on:
+"on":
   workflow_dispatch:
   schedule:
     - cron: "0 12 * * *"
@@ -15,4 +15,3 @@ jobs:
           echo "Beyond The Unknown"
           echo "Cloud automation is running!"
           date -u
-          
